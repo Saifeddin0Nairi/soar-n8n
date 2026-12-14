@@ -1,0 +1,393 @@
+{
+  "id": "EWgf0Fb4a1EqhAnh",
+  "name": "SOAR -  Intégration de VirusTotal dans une plateforme SOAR avec n8n",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "security-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "56c0b2b2-771d-4aca-9341-a08b93e15375",
+      "name": "Webhook",
+      "webhookId": "15f6dc9b-9ac6-4b5a-b227-6099103f30b0"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b0b916a-7677-449d-8cb2-922cd35a397d",
+              "name": "priorite",
+              "value": "HAUTE",
+              "type": "string"
+            },
+            {
+              "id": "d4d952b4-56f3-4a56-9107-6e19157dc879",
+              "name": "action",
+              "value": "Escalade vers l'analyste",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -128
+      ],
+      "id": "4ef47e01-9152-4add-9c77-cf8e3cb07c09",
+      "name": "Priorité HAUTE"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0cee7b6-4a5a-479b-91e7-3916ce35e575",
+              "name": "priorite",
+              "value": "NORMALE",
+              "type": "string"
+            },
+            {
+              "id": "52787f59-bcd3-4041-a1c0-602c846fd2c3",
+              "name": "action",
+              "value": "Surveillance",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        64
+      ],
+      "id": "ee9d3b05-e6d1-4d12-aecf-03e96c9892ee",
+      "name": "Priorité NORMALE"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "47fd1d23-f8d1-47fc-8833-1796e643dfef",
+              "leftValue": "={{ $json.body.severity}}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "46f53106-9d3f-4142-a52b-1820c177b760",
+              "leftValue": "={{$json.body.severity}}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "3cf14f9d-a6ab-4bdb-8aa5-2d809aabfb7a",
+      "name": "Sévérité HIGH ou CRITICAL ?"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://www.virustotal.com/api/v3/domains/' + $json.body.domain }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -128
+      ],
+      "id": "fd87f5b1-320b-4b33-b0dc-81bd6342c4a6",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "td4Y96oJd2GVm88s",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "37b53516-9cfb-4bbd-a2fe-7577371d38fb",
+              "leftValue": "={{ $json.data.attributes.last_analysis_stats.malicious }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -224
+      ],
+      "id": "c59d14fc-efb1-46e0-af06-bcd91b22339d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e4d702f-c5c8-4845-a1ed-33431d2333ab",
+              "name": "domain",
+              "value": "={{ $('Webhook').item.json.body.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "7bf33a82-e066-4b50-95fc-efdc89639e24",
+              "name": "malicious",
+              "value": "={{ $json.data.attributes.last_analysis_stats.malicious }}",
+              "type": "number"
+            },
+            {
+              "id": "38eecce3-4938-4a43-9e94-9c016db4964e",
+              "name": "analysis_source",
+              "value": "VirusTotal",
+              "type": "string"
+            },
+            {
+              "id": "9f514de0-0cc7-4046-b419-7ad5bfb26f43",
+              "name": "status",
+              "value": "A_VERIFIER",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -320
+      ],
+      "id": "929bd6a1-4ef9-4b7b-97c8-b7cf41559a87",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7703583-79d0-4982-b46a-47b1352aaa2d",
+              "name": "domain",
+              "value": "={{ $('Webhook').item.json.body.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "c88374a4-36f9-444c-945a-1b1b004221ce",
+              "name": "malicious",
+              "value": "={{ $json.data.attributes.last_analysis_stats.malicious }}",
+              "type": "number"
+            },
+            {
+              "id": "aa880208-bc01-4ebc-a3b3-123c613223d5",
+              "name": "analysis_source",
+              "value": "VirusTotal",
+              "type": "string"
+            },
+            {
+              "id": "e23265bb-1ec5-439c-8863-71acd14ffd7f",
+              "name": "status",
+              "value": "ANALYSE_A_COMPLETER",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -128
+      ],
+      "id": "e68433cb-163a-4eeb-a4de-10962fdba0fb",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f712094f-0f92-4aa1-9f4f-19daf222cda0",
+              "name": "domain",
+              "value": "={{ $('Webhook').item.json.body.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "ab410df3-6bef-4577-aaea-4cf38b0996ec",
+              "name": "analysis_source",
+              "value": "VirusTotal",
+              "type": "string"
+            },
+            {
+              "id": "58c9762e-26ae-4e14-9036-3a6ac047d246",
+              "name": "status",
+              "value": "ERREUR_ENRICHISSEMENT",
+              "type": "string"
+            },
+            {
+              "id": "7258a656-0193-40ea-9729-b7ecec7c1301",
+              "name": "erreur",
+              "value": "={{ $json.error.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "81a54edd-0233-44b0-bee3-6d241e76ba26",
+      "name": "Edit Fields2"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Sévérité HIGH ou CRITICAL ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sévérité HIGH ou CRITICAL ?": {
+      "main": [
+        [
+          {
+            "node": "Priorité HAUTE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Priorité NORMALE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priorité HAUTE": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "6c9754ff-98ac-4848-ae62-abf733ae2ba7",
+  "tags": []
+}

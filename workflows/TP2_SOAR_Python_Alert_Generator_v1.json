@@ -1,0 +1,167 @@
+{
+  "id": "mX7P1jtQfpY6eRDM",
+  "name": "SOAR - Python Alert Generator",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "security-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "66a757a0-98e4-4fd3-ab4b-9d7da89228b9",
+      "name": "Webhook",
+      "webhookId": "2470e786-cfc2-41da-a885-22290b6f7663"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b0b916a-7677-449d-8cb2-922cd35a397d",
+              "name": "priorite",
+              "value": "HAUTE",
+              "type": "string"
+            },
+            {
+              "id": "d4d952b4-56f3-4a56-9107-6e19157dc879",
+              "name": "action",
+              "value": "Escalade vers l'analyste",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "bd6c1165-bae9-429d-9ab6-c8aea79b3168",
+      "name": "Priorité HAUTE"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0cee7b6-4a5a-479b-91e7-3916ce35e575",
+              "name": "priorite",
+              "value": "NORMALE",
+              "type": "string"
+            },
+            {
+              "id": "52787f59-bcd3-4041-a1c0-602c846fd2c3",
+              "name": "action",
+              "value": "Surveillance",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "9523e098-0d10-4f74-8a97-c1b022d32e08",
+      "name": "Priorité NORMALE"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "47fd1d23-f8d1-47fc-8833-1796e643dfef",
+              "leftValue": "={{ $json.body.severity}}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "46f53106-9d3f-4142-a52b-1820c177b760",
+              "leftValue": "={{$json.body.severity}}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2874d3e5-688b-4a68-9c73-7a83511c355e",
+      "name": "Sévérité HIGH ou CRITICAL ?"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Sévérité HIGH ou CRITICAL ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sévérité HIGH ou CRITICAL ?": {
+      "main": [
+        [
+          {
+            "node": "Priorité HAUTE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Priorité NORMALE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "20365b6d-216c-4b70-a685-fac001577014",
+  "tags": []
+}

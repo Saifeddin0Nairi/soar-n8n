@@ -1,0 +1,9 @@
+[
+  {"widget": "UsageDataWidget", "config": {}, "position": {"x": 0, "y": 0, "width": 5, "height": 4}},
+  {"widget": "TrendingTagsWidget", "config": {}, "position": {"x": 5, "y": 0, "width": 7, "height": 4}},
+  {"widget": "AttackWidget", "config": {}, "position": {"x": 0, "y": 4, "width": 12, "height": 7}},
+  {"widget": "TrendingAttributesWidget", "config": {}, "position": {"x": 0, "y": 11, "width": 6, "height": 5}},
+  {"widget": "EventEvolutionLineWidget", "config": {}, "position": {"x": 6, "y": 11, "width": 6, "height": 5}},
+  {"widget": "EventStreamWidget", "config": {}, "position": {"x": 0, "y": 16, "width": 7, "height": 5}},
+  {"widget": "RecentSightingsWidget", "config": {}, "position": {"x": 7, "y": 16, "width": 5, "height": 5}}
+]

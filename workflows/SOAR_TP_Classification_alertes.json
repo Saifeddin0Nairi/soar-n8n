@@ -1,0 +1,505 @@
+{
+  "name": "SOAR - TP Classification des alertes",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TP - Création et classification des alertes\n**5ème CYBER - Saif Eddin Nairi**\n\nJeu de tests **T1 à T8** → 5 règles IF :\n- **Ex1** severity = HIGH\n- **Ex2** failed_attempts > 10\n- **Ex3** HIGH **ET** > 10\n- **Ex4** CRITICAL **OU** ≥ 20\n- **Ex5** status = NEW\n\nAttendu (VRAI / FAUX) : 4/4 · 4/4 · 2/6 · 5/3 · 7/1",
+        "height": 340,
+        "width": 440,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        40
+      ],
+      "id": "5aff7ffa-b7ce-5d30-9aea-84e9b2e73630",
+      "name": "Note TP"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        440
+      ],
+      "id": "678e26f7-0390-5eb1-8317-78b9955b0f61",
+      "name": "Déclencheur manuel"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"alertes\": [\n    {\"test_id\": \"T1\", \"severity\": \"HIGH\", \"failed_attempts\": 20, \"status\": \"NEW\", \"attack_type\": \"Brute Force SSH\", \"source_ip\": \"192.168.10.25\", \"alert_id\": \"ALT-101\"},\n    {\"test_id\": \"T2\", \"severity\": \"MEDIUM\", \"failed_attempts\": 20, \"status\": \"NEW\", \"attack_type\": \"Brute Force SSH\", \"source_ip\": \"192.168.10.31\", \"alert_id\": \"ALT-102\"},\n    {\"test_id\": \"T3\", \"severity\": \"CRITICAL\", \"failed_attempts\": 3, \"status\": \"NEW\", \"attack_type\": \"Ransomware\", \"source_ip\": \"192.168.10.44\", \"alert_id\": \"ALT-103\"},\n    {\"test_id\": \"T4\", \"severity\": \"HIGH\", \"failed_attempts\": 5, \"status\": \"NEW\", \"attack_type\": \"Brute Force RDP\", \"source_ip\": \"192.168.10.52\", \"alert_id\": \"ALT-104\"},\n    {\"test_id\": \"T5\", \"severity\": \"HIGH\", \"failed_attempts\": 10, \"status\": \"NEW\", \"attack_type\": \"Brute Force SSH\", \"source_ip\": \"192.168.10.60\", \"alert_id\": \"ALT-105\"},\n    {\"test_id\": \"T6\", \"severity\": \"LOW\", \"failed_attempts\": 5, \"status\": \"NEW\", \"attack_type\": \"Port Scan\", \"source_ip\": \"192.168.10.73\", \"alert_id\": \"ALT-106\"},\n    {\"test_id\": \"T7\", \"severity\": \"HIGH\", \"failed_attempts\": 20, \"status\": \"CLOSED\", \"attack_type\": \"Brute Force SSH\", \"source_ip\": \"192.168.10.25\", \"alert_id\": \"ALT-107\"},\n    {\"test_id\": \"T8\", \"severity\": \"high\", \"failed_attempts\": 20, \"status\": \"NEW\", \"attack_type\": \"Brute Force SSH\", \"source_ip\": \"192.168.10.88\", \"alert_id\": \"ALT-108\"}\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        440
+      ],
+      "id": "f6770dfa-ae82-5bc5-a15c-6bab1a441c66",
+      "name": "Jeu de tests (8 alertes)"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "alertes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        440
+      ],
+      "id": "db641b37-76b9-5964-ad02-a4f6004ce827",
+      "name": "Une alerte par item"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "96f8f870-4227-5bd7-bb06-66acd8bdf2d6",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        40
+      ],
+      "id": "606c3af6-3783-5480-9748-d09596a099cd",
+      "name": "Ex1 - Sévérité HIGH ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -30
+      ],
+      "id": "0f4fae98-a013-5508-99a3-033ee1b13025",
+      "name": "Ex1 VRAI - alerte HIGH"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        110
+      ],
+      "id": "1d6a75cf-eaf9-51fb-9e04-8e0ce6050cd6",
+      "name": "Ex1 FAUX - autre gravité"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b0cc60c7-b6d1-546c-918b-3f4769c87e82",
+              "leftValue": "={{ $json.failed_attempts }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        240
+      ],
+      "id": "1dd2c2de-ef4c-5a69-8879-02f920a658ce",
+      "name": "Ex2 - Tentatives > 10 ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        170
+      ],
+      "id": "5fff0abe-8de8-5163-9d0c-c47ec5e24a28",
+      "name": "Ex2 VRAI - plus de 10 échecs"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        310
+      ],
+      "id": "29f1f8c5-fd07-5ce9-9e6a-dfccdbfd25cc",
+      "name": "Ex2 FAUX - 10 échecs ou moins"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "51507a02-2f06-5464-99f6-268621fe96ea",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "86e30f0b-d7fc-5951-963a-26cf8afe840a",
+              "leftValue": "={{ $json.failed_attempts }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        440
+      ],
+      "id": "5d97429e-f358-50c2-a209-ba2c1b85e21f",
+      "name": "Ex3 - HIGH ET > 10 ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        370
+      ],
+      "id": "a8a1ccd8-78a1-55a4-b9f6-c859ecd9ed86",
+      "name": "Ex3 VRAI - alerte prioritaire"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        510
+      ],
+      "id": "fdc34ae5-b680-51e0-9bd4-0b1219b967af",
+      "name": "Ex3 FAUX - non prioritaire"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "abce0250-f926-5689-a8af-70db6c69bda2",
+              "leftValue": "={{ $json.severity }}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8371160c-ef96-50aa-9840-3c753b7922bc",
+              "leftValue": "={{ $json.failed_attempts }}",
+              "rightValue": 20,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        640
+      ],
+      "id": "8634cc2b-248a-54e6-a67e-8990c27cf6ac",
+      "name": "Ex4 - CRITICAL OU >= 20 ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        570
+      ],
+      "id": "3db8d805-d318-5d57-8069-2fb73830b9bc",
+      "name": "Ex4 VRAI - à analyser"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        710
+      ],
+      "id": "c641cbcd-6ea4-566d-84fd-b0f3982a0208",
+      "name": "Ex4 FAUX - sans analyse"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b97e8781-7215-5709-8929-f341689a47c4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "NEW",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        840
+      ],
+      "id": "f6a9e72f-7472-5a3c-99f6-d8182a4f9ca7",
+      "name": "Ex5 - Statut NEW ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        770
+      ],
+      "id": "82a1a099-a792-5833-9c21-29b5f1734fa2",
+      "name": "Ex5 VRAI - à traiter"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        910
+      ],
+      "id": "30ecb2fb-45c8-53ec-936f-b8a1ce30fd4f",
+      "name": "Ex5 FAUX - déjà traitée"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Déclencheur manuel": {
+      "main": [
+        [
+          {
+            "node": "Jeu de tests (8 alertes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jeu de tests (8 alertes)": {
+      "main": [
+        [
+          {
+            "node": "Une alerte par item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une alerte par item": {
+      "main": [
+        [
+          {
+            "node": "Ex1 - Sévérité HIGH ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ex2 - Tentatives > 10 ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ex3 - HIGH ET > 10 ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ex4 - CRITICAL OU >= 20 ?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ex5 - Statut NEW ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ex1 - Sévérité HIGH ?": {
+      "main": [
+        [
+          {
+            "node": "Ex1 VRAI - alerte HIGH",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ex1 FAUX - autre gravité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ex2 - Tentatives > 10 ?": {
+      "main": [
+        [
+          {
+            "node": "Ex2 VRAI - plus de 10 échecs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ex2 FAUX - 10 échecs ou moins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ex3 - HIGH ET > 10 ?": {
+      "main": [
+        [
+          {
+            "node": "Ex3 VRAI - alerte prioritaire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ex3 FAUX - non prioritaire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ex4 - CRITICAL OU >= 20 ?": {
+      "main": [
+        [
+          {
+            "node": "Ex4 VRAI - à analyser",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ex4 FAUX - sans analyse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ex5 - Statut NEW ?": {
+      "main": [
+        [
+          {
+            "node": "Ex5 VRAI - à traiter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ex5 FAUX - déjà traitée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "timezone": "Africa/Tunis"
+  }
+}

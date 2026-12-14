@@ -1,0 +1,547 @@
+{
+  "id": "ApOCFyF4Kj9CXBi1",
+  "name": "SOAR - Contrôle de santé (Health Check)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "ce9b4401-9065-46af-896b-f58ee35b4834",
+      "name": "Toutes les heures",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "soar-health",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "ac3c54f3-41e6-4b6e-b0f4-86075faa2602",
+      "name": "Webhook santé (à la demande)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "1f396a36-7770-40d3-892f-a527fbf4043a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredWebhookT",
+          "name": "SOAR Webhook Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://10.0.2.15/servers/getVersion",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "feac5b68-88f9-4815-b478-9b67d1dcfb24",
+      "name": "Vérif MISP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        112
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredMispApi1",
+          "name": "MISP API (SOAR)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.virustotal.com/api/v3/domains/example.com",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "dfc1e0bf-292f-4742-a2dd-bb0fc9465ef6",
+      "name": "Vérif VirusTotal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        464,
+        112
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredVirusTot",
+          "name": "VirusTotal API (SOAR)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Réponds uniquement par le mot OK.",
+        "batching": {}
+      },
+      "id": "b2f982da-5afc-491f-a069-d8bc6a6f2533",
+      "name": "Vérif Gemini (IA)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        688,
+        112
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "406b1e8c-c603-4be6-8759-405994913e91",
+      "name": "Gemini (contrôle)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        688,
+        320
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "soarCredGemini01",
+          "name": "Google Gemini API (SOAR)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5678/webhook/soar-alert",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "1f4ee084-6f6f-46e2-911a-5dcf3d1ddc37",
+      "name": "Vérif workflow SOAR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        912,
+        112
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6344fea-6d03-4943-ab02-62859edbc0d2",
+              "name": "misp",
+              "value": "={{ $('Vérif MISP').first().json.statusCode === 200 && $('Vérif MISP').first().json.body?.version ? 'OK (MISP ' + $('Vérif MISP').first().json.body.version + ')' : 'KO (' + ($('Vérif MISP').first().json.statusCode ? 'HTTP ' + $('Vérif MISP').first().json.statusCode : 'injoignable') + ')' }}",
+              "type": "string"
+            },
+            {
+              "id": "26f21088-564c-40af-a468-e89c2b9d4f6b",
+              "name": "virustotal",
+              "value": "={{ $('Vérif VirusTotal').first().json.statusCode === 200 ? 'OK (API v3 joignable, clé valide)' : ($('Vérif VirusTotal').first().json.statusCode === 429 ? 'OK (clé valide, quota minute atteint)' : 'KO (' + ($('Vérif VirusTotal').first().json.statusCode ? 'HTTP ' + $('Vérif VirusTotal').first().json.statusCode : 'injoignable') + ')') }}",
+              "type": "string"
+            },
+            {
+              "id": "25ca86d9-dd47-461c-bbbc-c3ac10a3a738",
+              "name": "gemini",
+              "value": "={{ String($('Vérif Gemini (IA)').first().json.text ?? '').trim() ? 'OK (réponse IA : ' + String($('Vérif Gemini (IA)').first().json.text).trim().slice(0, 20) + ')' : 'KO (' + String($('Vérif Gemini (IA)').first().json.error?.message ?? 'pas de réponse').slice(0, 80) + ')' }}",
+              "type": "string"
+            },
+            {
+              "id": "dd1fd2c4-2f55-4823-ad4b-085a8b9faecd",
+              "name": "workflow_soar",
+              "value": "={{ [401, 403].includes($('Vérif workflow SOAR').first().json.statusCode) ? 'OK (publié, alerte sans jeton rejetée ' + $('Vérif workflow SOAR').first().json.statusCode + ')' : ($('Vérif workflow SOAR').first().json.statusCode === 404 ? 'KO (workflow non publié)' : 'KO (' + ($('Vérif workflow SOAR').first().json.statusCode ? 'HTTP ' + $('Vérif workflow SOAR').first().json.statusCode : 'injoignable') + ')') }}",
+              "type": "string"
+            },
+            {
+              "id": "aa1aaac4-0f74-47c6-8d6b-ee2368a3346c",
+              "name": "declencheur",
+              "value": "={{ $('Webhook santé (à la demande)').isExecuted ? 'Test à la demande' : 'Contrôle planifié (toutes les heures)' }}",
+              "type": "string"
+            },
+            {
+              "id": "b5d97038-e6a4-43a3-ada4-268cf96b261a",
+              "name": "date",
+              "value": "={{ $now.setZone('Africa/Tunis').toFormat('dd/MM/yyyy HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "5e1dfb73-a9b1-4c28-bf67-db325a2377f8",
+      "name": "État des services",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7076e3d7-cd3e-40de-bc87-82146d557770",
+              "name": "nb_ok",
+              "value": "={{ [$json.misp, $json.virustotal, $json.gemini, $json.workflow_soar].filter(s => String(s).startsWith('OK')).length }}",
+              "type": "string"
+            },
+            {
+              "id": "255d82ec-7fc1-427b-a71a-0280fc19db63",
+              "name": "statut_global",
+              "value": "={{ [$json.misp, $json.virustotal, $json.gemini, $json.workflow_soar].every(s => String(s).startsWith('OK')) ? 'OK' : 'ALERTE' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "e01daefe-b57c-499b-8b18-ca57d00592d2",
+      "name": "Synthèse",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2be4ee9-0b55-4fa8-a60a-5750eac4a41e",
+              "leftValue": "={{ $json.statut_global }}",
+              "rightValue": "OK",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "5456094d-8922-4d69-b59a-57eaecbc5587",
+              "leftValue": "={{ $json.declencheur }}",
+              "rightValue": "Test à la demande",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5d27da1e-fb50-4c7e-beb3-80355bd56778",
+      "name": "Email nécessaire ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SOAR Alert <saifeddinnairi@gmail.com>",
+        "toEmail": "saifeddinnairi@gmail.com",
+        "subject": "={{ '[SOAR] Contrôle de santé : ' + $json.statut_global + ' (' + $json.nb_ok + '/4)' }}",
+        "html": "=<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:auto;color:#222;\"><div style=\"background:{{ $json.statut_global === 'OK' ? '#1e8449' : '#c0392b' }};color:#fff;padding:14px 18px;border-radius:6px 6px 0 0;font-size:18px;font-weight:bold;\">Contrôleur SOAR - Contrôle de santé : {{ $json.statut_global }} ({{ $json.nb_ok }}/4)</div><div style=\"border:1px solid #dde3ea;border-top:none;padding:16px 18px;border-radius:0 0 6px 6px;\"><p>Vérification automatique de tous les composants de la plateforme SOAR.</p><table style=\"border-collapse:collapse;width:100%;font-size:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;font-weight:bold;width:34%;\">MISP (Threat Intelligence)</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;color:{{ String($json.misp).startsWith('OK') ? '#1e8449' : '#c0392b' }};font-weight:bold;\">{{ $json.misp }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;font-weight:bold;width:34%;\">VirusTotal</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;color:{{ String($json.virustotal).startsWith('OK') ? '#1e8449' : '#c0392b' }};font-weight:bold;\">{{ $json.virustotal }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;font-weight:bold;width:34%;\">Google Gemini (IA)</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;color:{{ String($json.gemini).startsWith('OK') ? '#1e8449' : '#c0392b' }};font-weight:bold;\">{{ $json.gemini }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;font-weight:bold;width:34%;\">Workflow SOAR principal</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;color:{{ String($json.workflow_soar).startsWith('OK') ? '#1e8449' : '#c0392b' }};font-weight:bold;\">{{ $json.workflow_soar }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;font-weight:bold;\">Envoi d'email (Gmail SMTP)</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;color:#1e8449;font-weight:bold;\">OK (cet email est arrivé)</td></tr></table><p style=\"font-size:13px;\">Déclencheur : {{ $json.declencheur }} - {{ $json.date }}</p><p style=\"font-size:12px;color:#666;\">Contrôle planifié toutes les heures : un email est envoyé seulement en cas de problème, ou lors d'un test à la demande.</p></div></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "fcfe82c9-1f62-4ad5-be73-e35a6def62b7",
+      "name": "Email état de santé",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1792,
+        0
+      ],
+      "webhookId": "b140117b-c0d1-4d94-aef9-4d545416f60a",
+      "credentials": {
+        "smtp": {
+          "id": "soarCredSmtpMail",
+          "name": "Gmail SMTP (SOAR)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18ffb4a8-292c-4cd6-a001-3ee66942fa98",
+              "name": "statut_global",
+              "value": "={{ $('Synthèse').first().json.statut_global }}",
+              "type": "string"
+            },
+            {
+              "id": "e08cf4c9-a158-4524-85d6-8980a78b2086",
+              "name": "services_ok",
+              "value": "={{ $('Synthèse').first().json.nb_ok + '/4' }}",
+              "type": "string"
+            },
+            {
+              "id": "477b81ca-f25a-46c5-9769-c8e493a4b42f",
+              "name": "misp",
+              "value": "={{ $('Synthèse').first().json.misp }}",
+              "type": "string"
+            },
+            {
+              "id": "1e3bd28f-ec54-4310-9104-79677d4960f9",
+              "name": "virustotal",
+              "value": "={{ $('Synthèse').first().json.virustotal }}",
+              "type": "string"
+            },
+            {
+              "id": "251e38b3-bdd8-4e8b-87f2-cd91e2ff45bc",
+              "name": "gemini",
+              "value": "={{ $('Synthèse').first().json.gemini }}",
+              "type": "string"
+            },
+            {
+              "id": "461b29c9-8881-4c3b-ac6e-502d7db5bafb",
+              "name": "workflow_soar",
+              "value": "={{ $('Synthèse').first().json.workflow_soar }}",
+              "type": "string"
+            },
+            {
+              "id": "caaea8a3-2381-414d-aefd-f0e711682d34",
+              "name": "email",
+              "value": "={{ ($json.accepted ?? []).length > 0 ? 'Email de santé envoyé' : 'Email non confirmé' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "cdda0f66-0d43-423e-913e-5f14fa9b78b4",
+      "name": "Résultat santé",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Toutes les heures": {
+      "main": [
+        [
+          {
+            "node": "Vérif MISP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook santé (à la demande)": {
+      "main": [
+        [
+          {
+            "node": "Vérif MISP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérif MISP": {
+      "main": [
+        [
+          {
+            "node": "Vérif VirusTotal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérif VirusTotal": {
+      "main": [
+        [
+          {
+            "node": "Vérif Gemini (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (contrôle)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vérif Gemini (IA)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérif Gemini (IA)": {
+      "main": [
+        [
+          {
+            "node": "Vérif workflow SOAR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vérif workflow SOAR": {
+      "main": [
+        [
+          {
+            "node": "État des services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "État des services": {
+      "main": [
+        [
+          {
+            "node": "Synthèse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthèse": {
+      "main": [
+        [
+          {
+            "node": "Email nécessaire ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email nécessaire ?": {
+      "main": [
+        [
+          {
+            "node": "Email état de santé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email état de santé": {
+      "main": [
+        [
+          {
+            "node": "Résultat santé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "5ffc96ff-ccbd-4430-8aaf-6ddf97ea7c07",
+  "tags": []
+}

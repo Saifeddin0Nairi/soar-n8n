@@ -1,0 +1,29 @@
+# Secrets: never commit
+.env
+.soar_token
+*.token
+misp-api-key.txt
+*api-key*.txt
+*credentials*.json
+*decrypted*.json
+
+# Runtime data and logs
+n8n_data/
+n8n-data/
+*.sqlite
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Big files
+*.iso
+*.vdi
+*.ova
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

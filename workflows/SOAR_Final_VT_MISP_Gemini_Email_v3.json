@@ -1,0 +1,1013 @@
+{
+  "name": "SOAR - Architecture finale",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soar-alert",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "650d0338-576c-4226-b792-9f954e672929",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        384
+      ],
+      "webhookId": "745a97a3-40cf-4734-b256-e9674f2b4777",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredWebhookT",
+          "name": "SOAR Webhook Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8799919d-d5cc-46b7-b176-0e3790abc738",
+              "leftValue": "={{ $('Webhook').first().json.body.attack_type }}",
+              "rightValue": "TEST_CONTROLEUR",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "4967323e-bf4e-40c1-8764-819233a4be4e",
+      "name": "Test du contrôleur ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Panne simulée : test volontaire du contrôleur SOAR (bonus)"
+      },
+      "id": "e6da536d-0d89-44a7-b411-1ccd96fb170b",
+      "name": "Panne simulée (test)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        448,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "db8470d2-08f3-434d-8fda-9800072ee864",
+              "leftValue": "={{ $('Webhook').first().json.body.severity }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "533890e5-7afe-4a0f-aff3-d2c37a8b39ac",
+              "leftValue": "={{ $('Webhook').first().json.body.severity }}",
+              "rightValue": "CRITICAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "eaeb16b1-8dbe-4842-9eb2-65915e3038ff",
+      "name": "Sévérité HIGH ou CRITICAL ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2ca3282-46d4-4219-bdd7-9441dbf47d34",
+              "name": "priorite",
+              "value": "HAUTE",
+              "type": "string"
+            },
+            {
+              "id": "0ab562d9-beab-4964-9e6c-58e3df4560a6",
+              "name": "action",
+              "value": "Escalade vers l'analyste",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "2a87cd19-c5a4-42d8-a345-d9e296f8c15b",
+      "name": "Priorité HAUTE",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bed2f20-9b94-433c-b63c-61e0ba649402",
+              "name": "priorite",
+              "value": "NORMALE",
+              "type": "string"
+            },
+            {
+              "id": "bac7e3f5-7bd8-40ba-ac58-a68997b10f2c",
+              "name": "action",
+              "value": "Surveillance",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "47797ff3-13da-4e37-ada8-6b3a60ca671e",
+      "name": "Priorité NORMALE",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://www.virustotal.com/api/v3/domains/' + $('Webhook').first().json.body.domain }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "71d128ed-01f1-499a-a6eb-6206df5a2cd1",
+      "name": "VirusTotal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        384
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredVirusTot",
+          "name": "VirusTotal API (SOAR)"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.0.2.15/attributes/restSearch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ returnFormat: 'json', value: [$('Webhook').first().json.body.domain, $('Webhook').first().json.body.source_ip], limit: 50 }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a0ba588d-52f4-4305-ae65-7e649044e688",
+      "name": "MISP - Recherche IOC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        288
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCredMispApi1",
+          "name": "MISP API (SOAR)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e47b231f-d3ec-4238-8daf-62618fd9bf36",
+              "leftValue": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.malicious ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "59edee71-ee29-45f8-a628-c47580f44274",
+              "leftValue": "={{ ($json.response?.Attribute ?? []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f8924dd4-b85c-41c6-8515-d629d03363e5",
+      "name": "Menace détectée ? (VT ou MISP)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e25f5452-f0bd-45be-85c8-041e035517f2",
+              "name": "statut",
+              "value": "A_VERIFIER",
+              "type": "string"
+            },
+            {
+              "id": "ee6aa9e8-3495-4854-a241-74b58e6a6498",
+              "name": "vt_malicious",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.malicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "996f9cf7-948a-415a-9b25-88e5c7fa5b2b",
+              "name": "vt_suspicious",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.suspicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "2862db1d-4bd4-4fdf-aa92-f78ebd5cbfee",
+              "name": "vt_harmless",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.harmless ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "930f1489-fb3e-4549-909d-c0e11deb9d28",
+              "name": "vt_undetected",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.undetected ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "10296bdd-ccbd-41ab-afec-0435e62d615a",
+              "name": "misp_resultat",
+              "value": "={{ $json.error ? 'MISP indisponible' : (($json.response?.Attribute ?? []).length > 0 ? 'IOC CONNU dans MISP' : 'IOC inconnu dans MISP') }}",
+              "type": "string"
+            },
+            {
+              "id": "4df43bfe-09d0-44b6-b4df-2e8e49bacbe8",
+              "name": "misp_correspondances",
+              "value": "={{ ($json.response?.Attribute ?? []).length }}",
+              "type": "number"
+            },
+            {
+              "id": "b05ec512-105f-4666-9cec-929e0d3c474f",
+              "name": "misp_details",
+              "value": "={{ ($json.response?.Attribute ?? []).map(a => a.type + ' ' + a.value + ' (event #' + a.event_id + ' : ' + (a.Event?.info ?? '') + ')').join(' ; ') || 'Aucune correspondance' }}",
+              "type": "string"
+            },
+            {
+              "id": "d19c07ec-09e5-40d5-ac91-9519a1b515b0",
+              "name": "decision",
+              "value": "Menace détectée (VirusTotal et/ou MISP) : escalade vers un analyste",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "b4ac011e-e4e1-4f24-a018-767efdf46649",
+      "name": "Alerte suspecte",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38e36113-0782-4882-895b-a4b0e6f7db43",
+              "name": "statut",
+              "value": "ANALYSE_A_COMPLETER",
+              "type": "string"
+            },
+            {
+              "id": "1c34a87a-8711-42e4-8b41-eed1fec7b731",
+              "name": "vt_malicious",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.malicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "dbc61733-eb97-48ad-88bf-9b0d277c78ce",
+              "name": "vt_suspicious",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.suspicious ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "51a34f28-c116-476c-92b6-43bad29c7048",
+              "name": "vt_harmless",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.harmless ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "d38c9e50-ebac-43c4-ae38-a268e537931c",
+              "name": "vt_undetected",
+              "value": "={{ $('VirusTotal').first().json.data.attributes.last_analysis_stats?.undetected ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "280b93a8-4206-4103-a291-c470e5a574f0",
+              "name": "misp_resultat",
+              "value": "={{ $json.error ? 'MISP indisponible' : (($json.response?.Attribute ?? []).length > 0 ? 'IOC CONNU dans MISP' : 'IOC inconnu dans MISP') }}",
+              "type": "string"
+            },
+            {
+              "id": "f9b47a94-2a01-4d65-8592-9fc7972e96a2",
+              "name": "misp_correspondances",
+              "value": "={{ ($json.response?.Attribute ?? []).length }}",
+              "type": "number"
+            },
+            {
+              "id": "d9f60390-274f-4919-83bd-2f6f2c2c6c0c",
+              "name": "misp_details",
+              "value": "={{ ($json.response?.Attribute ?? []).map(a => a.type + ' ' + a.value + ' (event #' + a.event_id + ' : ' + (a.Event?.info ?? '') + ')').join(' ; ') || 'Aucune correspondance' }}",
+              "type": "string"
+            },
+            {
+              "id": "77e1bfc4-81b3-427f-a883-43c644364eb5",
+              "name": "decision",
+              "value": "Aucune détection (VirusTotal et MISP) : 0 détection ne veut pas dire sûr",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "aa1aa25e-b3c4-4087-a67f-45da8941c828",
+      "name": "Aucune menace détectée",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "381b1a8d-f166-46be-b23f-4b16240bd83e",
+              "name": "statut",
+              "value": "ERREUR_ENRICHISSEMENT",
+              "type": "string"
+            },
+            {
+              "id": "c6bde03d-77f5-4513-9087-c519a40f1d74",
+              "name": "vt_erreur",
+              "value": "={{ String($json.error?.message ?? 'Erreur inconnue').replace(/[\\\\\"{}]/g, '').slice(0, 140) }}",
+              "type": "string"
+            },
+            {
+              "id": "ff24389e-984f-43c7-89ae-1ab99b2afe96",
+              "name": "misp_resultat",
+              "value": "Non vérifié (VirusTotal en erreur)",
+              "type": "string"
+            },
+            {
+              "id": "9c19ed80-bb82-485c-a319-a7fadb0ecd50",
+              "name": "misp_correspondances",
+              "value": "={{ 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "4e877cd0-5969-4f44-97f7-c71727ac1c69",
+              "name": "misp_details",
+              "value": "N/A",
+              "type": "string"
+            },
+            {
+              "id": "dce008ca-ad0e-45aa-bdef-bccbb92befd9",
+              "name": "decision",
+              "value": "VirusTotal indisponible : vérification manuelle obligatoire",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "78eee65d-272c-47de-975d-2be0f36696cb",
+      "name": "Erreur VirusTotal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8517488d-5ced-4615-9378-a71c972b85f4",
+              "name": "alert_id",
+              "value": "={{ $('Webhook').first().json.body.alert_id }}",
+              "type": "string"
+            },
+            {
+              "id": "4e572edc-928a-4f47-a72b-b5d66ba3c9f7",
+              "name": "type_attaque",
+              "value": "={{ $('Webhook').first().json.body.attack_type }}",
+              "type": "string"
+            },
+            {
+              "id": "c065cba6-9a35-4bb7-b2c5-cd9ff4729980",
+              "name": "severite",
+              "value": "={{ $('Webhook').first().json.body.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "a066464a-31b9-49fc-97a9-78f8b00288b8",
+              "name": "priorite",
+              "value": "={{ ['HIGH', 'CRITICAL'].includes($('Webhook').first().json.body.severity) ? 'HAUTE' : 'NORMALE' }}",
+              "type": "string"
+            },
+            {
+              "id": "27d53cd6-64c9-45dc-ad31-0e83a30dd23e",
+              "name": "ip_source",
+              "value": "={{ $('Webhook').first().json.body.source_ip }}",
+              "type": "string"
+            },
+            {
+              "id": "5a4aaef3-817b-4572-bb03-30a5a4aa103d",
+              "name": "domaine",
+              "value": "={{ $('Webhook').first().json.body.domain ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "4bb56b01-7a8c-406c-939a-89793a5b42a4",
+              "name": "tentatives",
+              "value": "={{ $('Webhook').first().json.body.failed_attempts ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "f53bbef3-6824-46d2-ad2f-1ff83e6eb66e",
+              "name": "date_alerte",
+              "value": "={{ DateTime.fromISO(String($('Webhook').first().json.body.timestamp)).isValid ? DateTime.fromISO(String($('Webhook').first().json.body.timestamp)).setZone('Africa/Tunis').toFormat('dd/MM/yyyy HH:mm:ss') : $('Webhook').first().json.body.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "254c8bf3-ebe5-4fec-ab09-138ef4cdcc77",
+              "name": "statut",
+              "value": "={{ $json.statut ?? 'NON_ANALYSE' }}",
+              "type": "string"
+            },
+            {
+              "id": "79ae7641-a570-4025-97de-e691cdf61c5c",
+              "name": "vt_malicious",
+              "value": "={{ $json.vt_malicious ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "d9d9d764-f60e-43b4-beaf-7be3533ab8ca",
+              "name": "vt_suspicious",
+              "value": "={{ $json.vt_suspicious ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "dbfbf865-73fa-4b0b-b3c4-e24863bc40a6",
+              "name": "vt_harmless",
+              "value": "={{ $json.vt_harmless ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "49122f60-dc6d-4ee2-9993-d6d535ef7275",
+              "name": "vt_undetected",
+              "value": "={{ $json.vt_undetected ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3710fca-995d-468e-ae1d-643a5c6a190d",
+              "name": "vt_erreur",
+              "value": "={{ $json.vt_erreur ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9cf6b3ca-b5ff-4469-90ac-fd27a6800678",
+              "name": "misp_resultat",
+              "value": "={{ $json.misp_resultat ?? 'Non vérifié (priorité normale)' }}",
+              "type": "string"
+            },
+            {
+              "id": "3f102042-4e53-4907-a308-f75a5a67c66a",
+              "name": "misp_correspondances",
+              "value": "={{ $json.misp_correspondances ?? 0 }}",
+              "type": "string"
+            },
+            {
+              "id": "078b2a61-8853-4afe-be4d-8e888bd779dc",
+              "name": "misp_details",
+              "value": "={{ $json.misp_details ?? 'N/A' }}",
+              "type": "string"
+            },
+            {
+              "id": "76272b31-4639-42f0-8f0b-e6b55bd565fd",
+              "name": "decision",
+              "value": "={{ $json.decision ?? \"Priorité normale : pas d'enrichissement, surveillance\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "561a230a-bbde-4e70-ad6a-305ec8170532",
+      "name": "Données rapport",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1792,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un analyste SOC de niveau 2. Analyse l'alerte de sécurité ci-dessous, détectée et enrichie automatiquement par notre plateforme SOAR (n8n).\n\nALERTE\n- ID : {{ $json.alert_id }}\n- Type d'attaque : {{ $json.type_attaque }}\n- Sévérité : {{ $json.severite }} (priorité {{ $json.priorite }})\n- IP source : {{ $json.ip_source }}\n- Domaine observé : {{ $json.domaine }}\n- Tentatives échouées : {{ $json.tentatives }}\n- Date : {{ $json.date_alerte }}\n\nENRICHISSEMENT (Threat Intelligence)\n- VirusTotal (domaine) : malicious={{ $json.vt_malicious }}, suspicious={{ $json.vt_suspicious }}, harmless={{ $json.vt_harmless }}, undetected={{ $json.vt_undetected }} {{ $json.vt_erreur ? '(erreur VirusTotal : ' + $json.vt_erreur + ')' : '' }}\n- MISP : {{ $json.misp_resultat }} ({{ $json.misp_correspondances }} correspondance(s)) : {{ $json.misp_details }}\n- Statut SOAR : {{ $json.statut }} ({{ $json.decision }})\n\nRéponds en français, en texte simple (pas de Markdown, pas d'astérisques), avec exactement ces 5 rubriques :\nRÉSUMÉ : 2 phrases maximum.\nNIVEAU DE RISQUE : FAIBLE, MOYEN, ÉLEVÉ ou CRITIQUE, avec une justification courte.\nRECOMMANDATION : BLOQUER L'IP, SURVEILLER ou CLÔTURER, avec la raison.\nACTIONS : 3 actions concrètes pour l'analyste SOC, une par ligne, chacune commençant par \"- \".\nMITRE ATT&CK : ID et nom de la technique la plus probable, avec la tactique (exemple : T1110 - Brute Force, tactique Credential Access).\nRappel : 0 détection VirusTotal ne prouve pas qu'un domaine est sûr ; une IP déjà connue dans MISP est un indicateur fort.",
+        "batching": {}
+      },
+      "id": "784d5096-a320-429a-abed-f094e5efb0eb",
+      "name": "Analyse IA (Gemini)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2016,
+        480
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "affc06ff-1b96-4314-a30d-95e4efba8b1c",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        720
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "soarCredGemini01",
+          "name": "Google Gemini API (SOAR)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96398c6f-a6e1-43b5-9a8a-08842d3c2842",
+              "name": "reponse_action",
+              "value": "={{ $('Données rapport').first().json.statut === 'A_VERIFIER' ? 'BLOQUER' : 'LAISSER PASSER' }}",
+              "type": "string"
+            },
+            {
+              "id": "c013f749-82a6-4521-95e2-79c176ff255a",
+              "name": "reponse_detail",
+              "value": "={{ ({ A_VERIFIER: 'IP ' + $('Données rapport').first().json.ip_source + ' bloquée sur le pare-feu (simulation) : menace confirmée par la Threat Intelligence (MISP et/ou VirusTotal).', ANALYSE_A_COMPLETER: 'Laisser passer sous surveillance : aucune menace confirmée par VirusTotal ni MISP.', ERREUR_ENRICHISSEMENT: 'Laisser passer, mais vérification manuelle obligatoire : VirusTotal indisponible.' })[$('Données rapport').first().json.statut] ?? 'Laisser passer : priorité normale, simple surveillance.' }}",
+              "type": "string"
+            },
+            {
+              "id": "25ad85a0-9323-4a59-aa58-bc58c9ff37a1",
+              "name": "ia_recommandation",
+              "value": "={{ (String($json.text ?? '').match(/RECOMMANDATION\\s*:\\s*([^\\n]+)/i)?.[1] ?? 'non précisée').trim().slice(0, 160) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "d267d02e-48d3-4ffa-ac3d-11d25644575d",
+      "name": "Décision de réponse",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2368,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SOAR Alert <saifeddinnairi@gmail.com>",
+        "toEmail": "saifeddinnairi@gmail.com",
+        "subject": "={{ '[SOAR] ' + $('Données rapport').first().json.severite + ' - ' + $('Données rapport').first().json.type_attaque + ' - ' + $('Données rapport').first().json.statut + ' - ' + $json.reponse_action }}",
+        "html": "=<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:720px;margin:auto;color:#222;\"><div style=\"background:#1f3a5f;color:#ffffff;padding:16px 20px;border-radius:6px 6px 0 0;\"><div style=\"font-size:20px;font-weight:bold;\">Rapport SOC - Alerte de sécurité</div><div style=\"font-size:13px;margin-top:4px;\">Plateforme SOAR (n8n) - alerte {{ $('Données rapport').first().json.alert_id }}</div></div><div style=\"border:1px solid #dde3ea;border-top:none;padding:18px 20px;border-radius:0 0 6px 6px;\"><p style=\"margin:0 0 6px 0;\">Bonjour,</p><p style=\"margin:0 0 12px 0;\">Une nouvelle alerte de sécurité a été détectée et traitée automatiquement par notre plateforme SOAR.</p><p style=\"margin:0 0 14px 0;\">Statut : <span style=\"display:inline-block;padding:4px 10px;border-radius:12px;color:#ffffff;font-weight:bold;background:{{ ({ A_VERIFIER: '#c0392b', ANALYSE_A_COMPLETER: '#d35400', ERREUR_ENRICHISSEMENT: '#b7950b' })[$('Données rapport').first().json.statut] ?? '#7f8c8d' }};\">{{ $('Données rapport').first().json.statut }}</span> &nbsp; Réponse : <span style=\"display:inline-block;padding:4px 10px;border-radius:12px;color:#ffffff;font-weight:bold;background:{{ $('Décision de réponse').first().json.reponse_action === 'BLOQUER' ? '#c0392b' : '#1e8449' }};\">{{ $('Décision de réponse').first().json.reponse_action }}</span></p><h3 style=\"color:#1f3a5f;font-size:16px;margin:18px 0 6px 0;border-bottom:2px solid #1f3a5f;padding-bottom:4px;\">1. Informations sur l'alerte</h3><table style=\"border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 18px 0;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Type</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.type_attaque }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Severity</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.severite }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Priorité SOAR</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.priorite }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Source IP</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.ip_source }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Domaine</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.domaine }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Tentatives échouées</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.tentatives }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Date de l'alerte</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.date_alerte }}</td></tr></table><h3 style=\"color:#1f3a5f;font-size:16px;margin:18px 0 6px 0;border-bottom:2px solid #1f3a5f;padding-bottom:4px;\">2. VirusTotal Analysis</h3><table style=\"border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 18px 0;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Malicious</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.vt_malicious }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Suspicious</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.vt_suspicious }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Harmless</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.vt_harmless }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Undetected</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.vt_undetected }}</td></tr></table>{{ $('Données rapport').first().json.vt_erreur ? '<p style=\"color:#b7950b;\">Erreur VirusTotal : ' + $('Données rapport').first().json.vt_erreur + '</p>' : '' }}<h3 style=\"color:#1f3a5f;font-size:16px;margin:18px 0 6px 0;border-bottom:2px solid #1f3a5f;padding-bottom:4px;\">3. MISP Analysis (Threat Intelligence)</h3><table style=\"border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 18px 0;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Résultat</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.misp_resultat }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Correspondances</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.misp_correspondances }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Détails</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Données rapport').first().json.misp_details }}</td></tr></table><h3 style=\"color:#1f3a5f;font-size:16px;margin:18px 0 6px 0;border-bottom:2px solid #1f3a5f;padding-bottom:4px;\">4. AI Analysis (Google Gemini)</h3><div style=\"background:#f4f6f8;border-left:4px solid #1f3a5f;padding:12px 14px;font-size:14px;line-height:1.5;\">{{ String($json.text ?? 'Analyse IA indisponible').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>') }}</div><h3 style=\"color:#1f3a5f;font-size:16px;margin:18px 0 6px 0;border-bottom:2px solid #1f3a5f;padding-bottom:4px;\">5. Réponse SOAR : bloquer ou laisser passer</h3><table style=\"border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 18px 0;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Action (règle SOAR)</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Décision de réponse').first().json.reponse_action }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Détail</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Décision de réponse').first().json.reponse_detail }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Recommandation de l'IA</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $('Décision de réponse').first().json.ia_recommandation }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Décision</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $('Données rapport').first().json.decision }}</td></tr></table><p style=\"font-size:12px;color:#666;margin:0 0 10px 0;\">Blocage simulé (pas de vrai pare-feu dans le lab). L'IA recommande, la règle SOAR applique, l'analyste valide.</p><hr style=\"border:none;border-top:1px solid #dde3ea;margin:18px 0 8px 0;\"><p style=\"font-size:12px;color:#666;margin:0;\">This report was automatically generated by the SOAR platform (n8n + VirusTotal + MISP + Gemini).<br>Security Operations Center (SOC)</p></div></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2c333a95-3123-4570-ab45-02e6bd219c41",
+      "name": "Envoyer rapport SOC (Email)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2592,
+        480
+      ],
+      "webhookId": "508ff08a-2249-46d4-83b5-42cd6b4f416f",
+      "credentials": {
+        "smtp": {
+          "id": "soarCredSmtpMail",
+          "name": "Gmail SMTP (SOAR)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bc25cf30-80d0-4b42-a81a-9990764f1b86",
+              "name": "alert_id",
+              "value": "={{ $('Données rapport').first().json.alert_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8cf99697-4671-4903-9981-9c55e154cd07",
+              "name": "statut",
+              "value": "={{ $('Données rapport').first().json.statut }}",
+              "type": "string"
+            },
+            {
+              "id": "c410d0b0-9218-4635-93eb-a69af523497e",
+              "name": "priorite",
+              "value": "={{ $('Données rapport').first().json.priorite }}",
+              "type": "string"
+            },
+            {
+              "id": "406eedd8-e840-4a83-a3c2-f0a455521bca",
+              "name": "virustotal_malicious",
+              "value": "={{ $('Données rapport').first().json.vt_malicious }}",
+              "type": "string"
+            },
+            {
+              "id": "7fe6beef-aadb-47a5-955e-c9ca8a9195de",
+              "name": "misp",
+              "value": "={{ $('Données rapport').first().json.misp_resultat }}",
+              "type": "string"
+            },
+            {
+              "id": "5e06e882-73bd-4ee5-8f66-03c80477361c",
+              "name": "reponse_action",
+              "value": "={{ $('Décision de réponse').first().json.reponse_action }}",
+              "type": "string"
+            },
+            {
+              "id": "df8386fd-b702-4e59-91aa-be714a5c0d0b",
+              "name": "ia_recommandation",
+              "value": "={{ $('Décision de réponse').first().json.ia_recommandation }}",
+              "type": "string"
+            },
+            {
+              "id": "200c1952-2e40-465a-b358-aa67e2daad30",
+              "name": "email",
+              "value": "={{ ($json.accepted ?? []).length > 0 ? 'Rapport SOC envoyé' : 'Email non confirmé' }}",
+              "type": "string"
+            },
+            {
+              "id": "3e175df6-c750-447b-a909-82b2fb2aaed9",
+              "name": "execution_n8n",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "02128e9b-b23b-4e2f-8a18-e1f398117a1c",
+      "name": "Résultat SOAR (réponse au script)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2816,
+        480
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Test du contrôleur ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test du contrôleur ?": {
+      "main": [
+        [
+          {
+            "node": "Panne simulée (test)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sévérité HIGH ou CRITICAL ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sévérité HIGH ou CRITICAL ?": {
+      "main": [
+        [
+          {
+            "node": "Priorité HAUTE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Priorité NORMALE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priorité HAUTE": {
+      "main": [
+        [
+          {
+            "node": "VirusTotal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VirusTotal": {
+      "main": [
+        [
+          {
+            "node": "MISP - Recherche IOC",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Erreur VirusTotal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MISP - Recherche IOC": {
+      "main": [
+        [
+          {
+            "node": "Menace détectée ? (VT ou MISP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Menace détectée ? (VT ou MISP)": {
+      "main": [
+        [
+          {
+            "node": "Alerte suspecte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aucune menace détectée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alerte suspecte": {
+      "main": [
+        [
+          {
+            "node": "Données rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aucune menace détectée": {
+      "main": [
+        [
+          {
+            "node": "Données rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erreur VirusTotal": {
+      "main": [
+        [
+          {
+            "node": "Données rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Priorité NORMALE": {
+      "main": [
+        [
+          {
+            "node": "Données rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Données rapport": {
+      "main": [
+        [
+          {
+            "node": "Analyse IA (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyse IA (Gemini)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse IA (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Décision de réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Décision de réponse": {
+      "main": [
+        [
+          {
+            "node": "Envoyer rapport SOC (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoyer rapport SOC (Email)": {
+      "main": [
+        [
+          {
+            "node": "Résultat SOAR (réponse au script)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "soarControllerW1",
+    "saveManualExecutions": true
+  },
+  "versionId": "9e39c9b0-2b6c-4cae-8b0a-91f42411a139",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "soarFinalMainWf1",
+  "tags": []
+}

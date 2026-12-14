@@ -1,0 +1,63 @@
+{
+  "id": "soarControllerW1",
+  "name": "SOAR - Contrôleur (Error Workflow)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5ee1f9e9-b532-4336-ac30-9edaa53000e1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SOAR Alert <saifeddinnairi@gmail.com>",
+        "toEmail": "saifeddinnairi@gmail.com",
+        "subject": "={{ '[SOAR] PANNE - ' + ($json.workflow?.name ?? 'workflow') + ' - noeud ' + ($json.execution?.lastNodeExecuted ?? '?') }}",
+        "emailFormat": "html",
+        "html": "=<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:auto;color:#222;\"><div style=\"background:#c0392b;color:#ffffff;padding:14px 18px;border-radius:6px 6px 0 0;font-size:18px;font-weight:bold;\">Contrôleur SOAR - Panne détectée</div><div style=\"border:1px solid #e3c9c6;border-top:none;padding:16px 18px;border-radius:0 0 6px 6px;\"><p>Le workflow SOAR a échoué. Les alertes ne sont peut-être plus traitées : intervention nécessaire.</p><table style=\"border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 18px 0;\"><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Workflow</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $json.workflow?.name ?? \"inconnu\" }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Nœud en échec</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">{{ $json.execution?.lastNodeExecuted ?? \"inconnu\" }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Erreur</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $json.execution?.error?.message ?? \"inconnue\" }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;font-weight:bold;width:38%;\">Exécution</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#f4f6f8;\">#{{ $json.execution?.id ?? \"?\" }} - {{ $json.execution?.url ?? \"\" }}</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;font-weight:bold;width:38%;\">Date</td><td style=\"padding:8px 12px;border:1px solid #dde3ea;background:#ffffff;\">{{ $now.setZone(\"Africa/Tunis\").toFormat(\"dd/MM/yyyy HH:mm:ss\") }}</td></tr></table><p><b>À faire :</b> ouvrir n8n &gt; Executions, lire l'erreur, vérifier les services (VirusTotal, MISP, Gemini, SMTP), puis relancer l'alerte.</p><p style=\"font-size:12px;color:#666;\">Message envoyé automatiquement par le contrôleur SOAR (Error Workflow n8n).</p></div></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4febfe8e-426d-457b-b659-43ee4f138e8e",
+      "name": "Alerte panne SOAR (Email)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "soarCredSmtpMail",
+          "name": "Gmail SMTP (SOAR)"
+        }
+      },
+      "webhookId": "3fff6d67-4020-4c59-9d0d-03e24ac0893a"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alerte panne SOAR (Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
